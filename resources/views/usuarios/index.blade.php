@@ -16,6 +16,9 @@
     .marca { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 700; }
     .marca input { width: 22px; height: 22px; }
     #grupo-permisos { border: 2px solid #D6EEFC; border-radius: 12px; margin: 8px 0 0; }
+    .tabs[data-activa="inactivos"] .tab-indicador { transform: translateX(100%); }
+    #zona-borrar { margin-top: 22px; }
+    #zona-borrar .pb { width: 100%; }
     @media (max-width: 699px) {
         .lista { padding-bottom: 72px; }
     }
@@ -43,9 +46,20 @@
         <div class="toast ok">✓ {{ session('ok') }}</div>
     @endif
 
+    @if (session('error'))
+        <div class="toast err">{{ session('error') }}</div>
+    @endif
+
     <div class="acciones">
         <button type="button" class="pb pb-nar pb-fab" id="nuevo">+ Nuevo usuario</button>
     </div>
+
+    <div class="tabs" data-activa="activos">
+        <span class="tab-indicador"></span>
+        <button type="button" class="tab" data-filtro="activos" aria-selected="true">Activos <span class="n">{{ $usuarios->where('is_active', true)->count() }}</span></button>
+        <button type="button" class="tab" data-filtro="inactivos" aria-selected="false">Inactivos <span class="n">{{ $usuarios->where('is_active', false)->count() }}</span></button>
+    </div>
+    <p class="nota" id="vacio" hidden>No hay usuarios en esta lista.</p>
 
     <div class="lista">
         @foreach ($usuarios as $u)
@@ -58,9 +72,11 @@
                     'activo' => (bool) $u->is_active,
                     'descuento' => (bool) $u->can_discount,
                     'permisos' => $u->permissions ?? array_keys($modulos),
+                    'propio' => (int) $u->id === (int) auth()->id(),
+                    'historial' => in_array((int) $u->id, $conHistorial, true),
                 ];
             @endphp
-            <button type="button" class="fila {{ $u->is_active ? '' : 'inactivo' }}" data-usuario="{{ json_encode($datos) }}">
+            <button type="button" class="fila {{ $u->is_active ? '' : 'inactivo' }}" data-estado="{{ $u->is_active ? 'activos' : 'inactivos' }}" data-usuario="{{ json_encode($datos) }}">
                 <strong>{{ $u->name }}</strong>
                 <span class="etq">{{ $u->role === 'admin' ? 'Administradora' : 'Cajera' }}</span>
                 <small>{{ $u->email }}</small>
@@ -99,11 +115,20 @@
                     <label class="marca"><input type="checkbox" name="permissions[]" value="{{ $clave }}"> {{ $nombre }}</label>
                 @endforeach
             </fieldset>
+
+            <div id="zona-borrar" hidden>
+                <button type="submit" form="form-eliminar" class="pb pb-cor" id="eliminar">Eliminar usuario</button>
+                <p class="nota" id="nota-historial" hidden>Tiene registros, no se puede eliminar. Para quitarle el acceso, desmarque Activo y guarde.</p>
+            </div>
         </div>
 
         <div class="hoja-pie"><button type="submit" class="pb pb-nar">Guardar usuario</button></div>
     </form>
 </div>
+<form id="form-eliminar" method="POST" hidden>
+    @csrf
+    @method('DELETE')
+</form>
 @endsection
 
 @push('scripts')
@@ -137,6 +162,7 @@
         $$('[name="permissions[]"]').forEach((c) => c.checked = (u.permisos || []).includes(c.value));
         if ($('#errores')) $('#errores').hidden = !conErrores;
         verPermisos();
+        pintarBorrado(u);
         hoja.hidden = false;
         document.documentElement.classList.add('sin-scroll');
         setTimeout(() => hoja.classList.add('abierta'), 20);
@@ -157,6 +183,49 @@
         if (!navigator.onLine) { e.preventDefault(); alert('Sin internet. No cierre la ventana e intente de nuevo.'); return; }
         $('button[type="submit"]', form).disabled = true;
     };
+
+    const borrar = $('#eliminar'), formBorrar = $('#form-eliminar');
+    let espera;
+
+    const desarmar = () => {
+        clearTimeout(espera);
+        borrar.classList.remove('armado');
+        borrar.textContent = 'Eliminar usuario';
+    };
+
+    function pintarBorrado(u) {
+        const original = $$('[data-usuario]').map((b) => JSON.parse(b.dataset.usuario)).find((x) => String(x.id) === String(u.id));
+        desarmar();
+        borrar.disabled = false;
+        $('#zona-borrar').hidden = !original || original.propio;
+        if (!original) return;
+        borrar.hidden = original.historial;
+        $('#nota-historial').hidden = !original.historial;
+        formBorrar.action = form.dataset.url + '/' + original.id;
+    }
+
+    borrar.onclick = (e) => {
+        if (!borrar.classList.contains('armado')) {
+            e.preventDefault();
+            borrar.classList.add('armado');
+            borrar.textContent = 'Toque otra vez para eliminar';
+            espera = setTimeout(desarmar, 4000);
+        }
+    };
+
+    formBorrar.onsubmit = (e) => {
+        if (!navigator.onLine) { e.preventDefault(); alert('Sin internet. Intente de nuevo.'); return; }
+        borrar.disabled = true;
+    };
+
+    const filtrar = (estado) => {
+        $('.tabs').dataset.activa = estado;
+        $$('[data-filtro]').forEach((t) => t.setAttribute('aria-selected', t.dataset.filtro === estado));
+        $$('.fila').forEach((f) => f.hidden = f.dataset.estado !== estado);
+        $('#vacio').hidden = $$('.fila').some((f) => !f.hidden);
+    };
+    $$('[data-filtro]').forEach((t) => t.onclick = () => filtrar(t.dataset.filtro));
+    filtrar('activos');
 
     const reabrir = JSON.parse($('#usuarios').dataset.reabrir);
     if (reabrir) abrir(reabrir, true);

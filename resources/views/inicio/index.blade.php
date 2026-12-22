@@ -179,6 +179,81 @@
     @media (max-height: 520px) {
         .inicio-pag { --t: 100px; --a: 80px; --h: 84px; }
     }
+
+    /* ---------- Cabecera nueva ---------- */
+    .inicio-cab {
+        position: relative; z-index: 45; padding: 18px 22px 30px; border-radius: 26px; color: #fff;
+        background: linear-gradient(120deg, #083d6b 0%, var(--azul) 45%, #1a78bd 100%);
+        box-shadow: 0 10px 28px rgba(11, 79, 138, .3);
+    }
+    .inicio-cab::after {
+        content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 26px; pointer-events: none;
+        border-radius: 0 0 26px 26px; opacity: .35;
+        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 26' preserveAspectRatio='none'%3E%3Cpath fill='%233BB0F0' d='M0 14C20 2 40 2 60 14s40 12 60 0V26H0z'/%3E%3C/svg%3E") repeat-x left bottom / 240px 100%;
+        animation: mar 9s linear infinite;
+    }
+    .logo-aro {
+        flex: none; width: 78px; height: 78px; border-radius: 50%; background: #fff; display: grid; place-items: center;
+        box-shadow: 0 0 0 5px rgba(255, 255, 255, .18);
+    }
+    .logo-aro img { max-width: 92%; max-height: 92%; object-fit: contain; }
+    .inicio-cab h1 { color: #fff; font-size: 1.65rem; }
+    .inicio-cab h1 span { color: var(--amarillo); }
+    .inicio-cab .fecha { color: rgba(255, 255, 255, .85); }
+    .cab-acciones { display: flex; align-items: center; gap: 10px; flex: none; }
+    .inicio-cab .caja-estado {
+        min-height: 44px; border-radius: 14px; background: rgba(255, 255, 255, .16); color: #fff;
+        cursor: pointer; -webkit-tap-highlight-color: transparent;
+    }
+    .menu { position: relative; }
+    .menu summary {
+        list-style: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%;
+        background: var(--amarillo); color: var(--texto); border: 3px solid rgba(255, 255, 255, .7);
+        font-weight: 900; font-size: 1.15rem; cursor: pointer;
+    }
+    .menu summary::-webkit-details-marker { display: none; }
+    .menu-caja, .globo-caja {
+        position: absolute; right: 0; top: calc(100% + 8px); background: #fff; color: var(--texto);
+        border-radius: 16px; box-shadow: 0 16px 40px rgba(27, 42, 56, .25);
+    }
+    .menu-caja { width: 210px; padding: 12px; }
+    .menu-caja strong { display: block; margin-bottom: 10px; overflow-wrap: anywhere; }
+    .menu-caja .btn { width: 100%; }
+    .globo-caja { top: 72px; right: 76px; padding: 10px 16px; font-weight: 800; white-space: nowrap; }
+    @media (max-width: 699px) {
+        .inicio-cab { gap: 10px; padding: 14px 12px 24px; border-radius: 22px; }
+        .logo-aro { width: 56px; height: 56px; box-shadow: 0 0 0 3px rgba(255, 255, 255, .18); }
+        .inicio-cab h1 { font-size: 1.1rem; }
+        .inicio-cab h1 span { display: block; font-size: 1.3rem; }
+        .cab-acciones { gap: 8px; }
+        .inicio-cab .caja-estado { position: relative; width: 44px; padding: 0; justify-content: center; font-size: 0; gap: 0; }
+        .inicio-cab .caja-estado::before { content: '₡'; font-size: 1.3rem; font-weight: 900; }
+        .inicio-cab .caja-estado .punto { position: absolute; top: 6px; right: 6px; }
+    }
+    @keyframes mar { to { background-position: 240px bottom; } }
+    @media (prefers-reduced-motion: reduce) { .inicio-cab::after { animation: none; } }
+        /* ---------- Ajuste teléfono ---------- */
+    @media (max-width: 699px) {
+        .inicio-cab { display: grid; grid-template-columns: auto 1fr auto; gap: 12px 10px; }
+        .cab-acciones { display: contents; }
+        .inicio-cab .logo-aro { grid-column: 1; grid-row: 1; }
+        .inicio-cab .saludo { grid-column: 2; grid-row: 1; }
+        .inicio-cab .menu { grid-column: 3; grid-row: 1; }
+        .inicio-cab .caja-estado {
+            grid-column: 1 / -1; grid-row: 2; width: 100%; min-height: 44px;
+            justify-content: center; font-size: .95rem; gap: 8px;
+        }
+        .inicio-cab .caja-estado::before { content: none; }
+        .inicio-cab .caja-estado .punto { position: static; }
+        .globo-caja { display: none; }
+
+        .accion:not(.principal) { justify-content: center; align-items: center; gap: 4px; border: 2px solid transparent; border-radius: 14px; }
+        .accion:not(.principal) .accion-icono { flex: none; width: 46px; height: 46px; border: 0; border-radius: 13px; }
+        .accion:not(.principal) .accion-texto { flex: none; padding: 0 2px; }
+        .accion.principal { align-items: center; }
+        .accion.principal .accion-icono { flex: 0 0 58px; height: 58px; margin-left: 10px; border: 0; border-radius: 16px; }
+    }
+        .inicio-cab .caja-estado { display: none !important; }
 </style>
 @endpush
 
@@ -251,20 +326,27 @@
 
 <div class="inicio-pag">
     <header class="inicio-cab">
-        <img class="logo" src="{{ asset('images/logo.png') }}" alt="Cevichería Los Gemelos" onerror="this.style.display='none'">
-
-        <div class="saludo">
-            <h1>{{ $saludo }}, {{ $nombre }}</h1>
-            <p class="fecha">{{ $fecha }}</p>
-            <div class="caja-movil">@include('layouts.caja-estado')</div>
+        <div class="logo-aro">
+            <img src="{{ asset('images/logo.png') }}" alt="Cevichería Los Gemelos" onerror="this.parentElement.hidden = true">
         </div>
 
-        <div class="acciones">
+        <div class="saludo">
+            <h1>{{ $saludo }}, <span>{{ $nombre }}</span></h1>
+            <p class="fecha">{{ $fecha }}</p>
+        </div>
+
+        <div class="cab-acciones">
             @include('layouts.caja-estado')
-            <form method="POST" action="{{ url('/logout') }}">
-                @csrf
-                <button type="submit" class="btn btn-borde">Salir</button>
-            </form>
+            <details class="menu">
+                <summary aria-label="Menú de usuario">{{ mb_strtoupper(mb_substr($usuario->name, 0, 1)) }}</summary>
+                <div class="menu-caja">
+                    <strong>{{ $usuario->name }}</strong>
+                    <form method="POST" action="{{ url('/logout') }}">
+                        @csrf
+                        <button type="submit" class="btn btn-borde">Salir</button>
+                    </form>
+                </div>
+            </details>
         </div>
     </header>
 
@@ -321,3 +403,30 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+(() => {
+    const cab = document.querySelector('.inicio-cab');
+    const caja = cab.querySelector('.caja-estado');
+    const menu = cab.querySelector('.menu');
+    const globo = document.createElement('div');
+    let espera;
+
+    globo.className = 'globo-caja';
+    globo.setAttribute('role', 'status');
+    globo.hidden = true;
+    cab.appendChild(globo);
+
+    document.addEventListener('click', (e) => {
+        if (! menu.contains(e.target)) menu.removeAttribute('open');
+        clearTimeout(espera);
+        globo.hidden = ! (caja && caja.contains(e.target));
+        if (! globo.hidden) {
+            globo.textContent = caja.textContent.trim();
+            espera = setTimeout(() => globo.hidden = true, 2500);
+        }
+    });
+})();
+</script>
+@endpush

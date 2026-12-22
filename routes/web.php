@@ -135,6 +135,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/usuarios', [\App\Http\Controllers\UserController::class, 'index'])->name('users.index');
         Route::post('/usuarios', [\App\Http\Controllers\UserController::class, 'store'])->name('users.store');
         Route::put('/usuarios/{user}', [\App\Http\Controllers\UserController::class, 'update'])->name('users.update');
+        Route::delete('/usuarios/{user}', [\App\Http\Controllers\UserController::class, 'destroy'])->name('users.destroy');
         Route::get('/reportes', [\App\Http\Controllers\ReportController::class, 'index'])->name('reports.index');
         Route::get('/reportes/{reporte}', [\App\Http\Controllers\ReportController::class, 'show'])->whereIn('reporte', array_keys(\App\Http\Controllers\ReportController::REPORTES))->name('reports.show');
         Route::get('/reportes/{reporte}/excel', [\App\Http\Controllers\ReportController::class, 'export'])->whereIn('reporte', array_keys(\App\Http\Controllers\ReportController::REPORTES))->name('reports.export');

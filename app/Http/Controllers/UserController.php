@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -16,6 +17,7 @@ class UserController extends Controller
         return view('usuarios.index', [
             'usuarios' => User::query()->orderByDesc('is_active')->orderBy('name')->get(),
             'modulos' => $this->modulos((array) config('modules')),
+            'conHistorial' => $this->idsConHistorial(),
         ]);
     }
 
@@ -39,6 +41,39 @@ class UserController extends Controller
         $this->guardar($request, $user);
 
         return redirect()->route('users.index')->with('ok', 'Usuario actualizado.');
+    }
+
+    public function destroy(Request $request, User $user): RedirectResponse
+    {
+        if ((int) $request->user()->getAuthIdentifier() === (int) $user->id) {
+            return back()->with('error', 'No puede eliminar su propio usuario.');
+        }
+
+        if (in_array((int) $user->id, $this->idsConHistorial(), true)) {
+            return back()->with('error', 'Este usuario tiene registros. Desactívelo en vez de eliminarlo.');
+        }
+
+        $user->delete();
+
+        return redirect()->route('users.index')->with('ok', 'Usuario eliminado.');
+    }
+
+    private function idsConHistorial(): array
+    {
+        $relaciones = DB::table('information_schema.KEY_COLUMN_USAGE')
+            ->where('TABLE_SCHEMA', DB::getDatabaseName())
+            ->where('REFERENCED_TABLE_NAME', 'users')
+            ->get(['TABLE_NAME as tabla', 'COLUMN_NAME as columna']);
+
+        $ids = [];
+
+        foreach ($relaciones as $rel) {
+            foreach (DB::table($rel->tabla)->whereNotNull($rel->columna)->distinct()->pluck($rel->columna) as $id) {
+                $ids[(int) $id] = (int) $id;
+            }
+        }
+
+        return array_values($ids);
     }
 
     private function guardar(Request $request, User $user): void
