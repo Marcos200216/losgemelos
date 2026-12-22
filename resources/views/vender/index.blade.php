@@ -192,6 +192,8 @@
     <div id="hecha-etiqueta">Vuelto en colones</div>
     <div class="vuelto" id="hecha-vuelto"></div>
     <button type="button" class="pb pb-nar" data-salir>Nueva venta</button>
+    <p><a id="ticket-venta" class="pb pb-nar" href="#" data-imprimir data-base="{{ url('ventas') }}" style="display:flex;align-items:center;justify-content:center;min-height:44px;text-decoration:none">Imprimir ticket</a></p>
+    @include('ventas.imprimir')
     <details>
         <summary style="min-height:44px;padding-top:12px">Deshacer esta venta</summary>
         <input class="campo" id="razon" maxlength="200" placeholder="Motivo (obligatorio)">
@@ -346,6 +348,10 @@
         });
         const json = await r.json().catch(() => ({}));
         if (r.status === 419) json.message = 'La sesión venció. Recarga la página; la cuenta se conserva.';
+        if (r.ok && json.id && json.number) {
+            const t = document.getElementById('ticket-venta');
+            t.href = t.dataset.base + '/' + json.id + '/ticket';
+        }
         return { ok: r.ok, status: r.status, json };
     }
 

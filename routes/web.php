@@ -85,6 +85,7 @@ Route::middleware('auth')->group(function () {
     Route::middleware(EnsureModule::class . ':sales')->group(function () {
         Route::post('/ventas/{sale}/devolver', [\App\Http\Controllers\SaleReturnController::class, 'store'])->name('sales.return');
         Route::get('/ventas', [\App\Http\Controllers\SaleController::class, 'index'])->name('sales.index');
+        Route::get('ventas/{sale}/ticket', [\App\Http\Controllers\SaleController::class, 'ticket'])->name('sales.ticket');
         Route::post('/ventas/{sale}/anular', [\App\Http\Controllers\SellController::class, 'void'])->name('sales.void');
     });
 

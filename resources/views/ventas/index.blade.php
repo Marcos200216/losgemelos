@@ -112,6 +112,8 @@
                     <div class="renglon"><span>Devuelto: {{ $r->reason }}<br><small>{{ $r->created_at->format('d/m g:i a') }} · Efectivo entregado {{ $crc($r->cash_refund) }}</small></span><strong>−{{ $crc($r->amount) }}</strong></div>
                 @endforeach
 
+                <p><a class="pb pb-borde" href="{{ route('sales.ticket', $s) }}" data-imprimir target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;min-height:44px;text-decoration:none">Imprimir ticket</a></p>
+                @include('ventas.imprimir')
                 @php $ya = $s->returns->flatMap->items; @endphp
                 @if (! $s->isVoided() && $s->cashSession?->status === 'open' && ($isAdmin || $s->user_id === auth()->id()) && $s->items->sum('quantity') > $ya->sum('quantity'))
                     <details>

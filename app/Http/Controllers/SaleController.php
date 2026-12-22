@@ -45,4 +45,11 @@ class SaleController extends Controller
                         'total' => (float) $completed->sum('total') - (float) $completed->sum('returned'),
         ]);
     }
+
+    public function ticket(\App\Models\Sale $sale)
+    {
+        $sale->load(['items', 'payments', 'client', 'user']);
+
+        return view('ventas.ticket', compact('sale'));
+    }
 }
