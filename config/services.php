@@ -35,4 +35,10 @@ return [
         ],
     ],
 
+        'brevo' => [
+        'key' => env('BREVO_API_KEY'),
+        'from' => env('BREVO_REMITENTE'),
+        'to' => env('AVISOS_CORREO'),
+    ],
+
 ];

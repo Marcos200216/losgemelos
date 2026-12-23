@@ -42,6 +42,12 @@ class SaleReturnController extends Controller
             throw $e;
         }
 
+                $id = (int) $devolucion->getKey();
+
+        dispatch(function () use ($id) {
+            app(\App\Services\AvisoService::class)->devolucion($id);
+        })->afterResponse();
+
         $efectivo = (float) $devolucion->cash_refund;
 
         return back()->with('ok', $efectivo > 0

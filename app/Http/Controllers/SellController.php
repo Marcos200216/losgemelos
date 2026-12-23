@@ -93,6 +93,11 @@ class SellController extends Controller
 
         try {
             $sale = $sales->create($request->user(), $data);
+                        $ventaId = (int) $sale->getKey();
+
+            dispatch(function () use ($ventaId) {
+                app(\App\Services\AvisoService::class)->insumosAlMinimo($ventaId);
+            })->afterResponse();
         } catch (SaleException $e) {
             Cache::forget($key);
 
@@ -129,6 +134,12 @@ class SellController extends Controller
         } catch (SaleException $e) {
             return response()->json(['message' => $e->getMessage()], 422);
         }
+
+                $id = (int) $sale->getKey();
+
+        dispatch(function () use ($id) {
+            app(\App\Services\AvisoService::class)->ventaAnulada($id);
+        })->afterResponse();
 
         return response()->json(['message' => 'Venta anulada.']);
     }

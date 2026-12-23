@@ -156,6 +156,11 @@ class CashController extends Controller
             ]);
         });
 
+                $id = (int) $data['cash_session_id'];
+
+        dispatch(function () use ($id) {
+            app(\App\Services\AvisoService::class)->cierreDeCaja($id);
+        })->afterResponse();
         return back()->with('ok', 'Caja cerrada.');
     }
 
